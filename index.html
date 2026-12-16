@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FraudGuard - Live check</title>
+<style>
+  :root{
+    --purple:#6c4cf1; --ink:#101828; --muted:#667085; --line:#e4e7ec;
+    --bg:#f6f7fb; --red:#e5484d; --green:#12a150; --amber:#f5a524;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:Inter,Segoe UI,system-ui,-apple-system,sans-serif}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;
+         display:flex;align-items:center;gap:12px}
+  .logo{width:32px;height:32px;border-radius:9px;background:var(--purple);color:#fff;
+        display:grid;place-items:center;font-weight:700}
+  h1{font-size:18px;margin:0}
+  .sub{font-size:12px;color:var(--muted)}
+  main{max-width:1180px;margin:24px auto;padding:0 24px;display:grid;
+       grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+  h2{font-size:15px;margin:0 0 4px}
+  .hint{font-size:12px;color:var(--muted);margin:0 0 16px}
+  .group{margin-bottom:18px}
+  .group > .gt{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;
+                letter-spacing:.04em;margin-bottom:8px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;
+               font-size:13px;color:var(--ink);background:#fff}
+  input:focus,select:focus{outline:2px solid #d9d1fb;border-color:var(--purple)}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;
+        font-size:12px;cursor:pointer}
+  .chip:hover{border-color:var(--purple);color:var(--purple)}
+  button.primary{background:var(--purple);color:#fff;border:0;border-radius:10px;
+                 padding:12px 18px;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+  button.primary:disabled{opacity:.6;cursor:default}
+  .result{border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:14px}
+  .verdict{font-size:26px;font-weight:700;margin:6px 0 2px}
+  .verdict.fraud{color:var(--red)} .verdict.normal{color:var(--green)}
+  .score{font-size:34px;font-weight:700;margin:10px 0 6px}
+  .bar{height:10px;border-radius:999px;background:#eef0f4;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:var(--red);transition:width .35s}
+  .meta{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7}
+  .empty{color:var(--muted);font-size:13px}
+  .err{color:var(--red);font-size:13px;margin-top:10px;white-space:pre-wrap}
+  @media (max-width:960px){main{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">FG</div>
+  <div>
+    <h1>FraudGuard</h1>
+    <div class="sub">Financial Transaction Fraud Detection</div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Live check</h2>
+    <p class="hint">Enter a transaction and the trained model will score it now.</p>
+
+    <div class="presets">
+      <button class="chip" type="button" data-preset="night">Night, large amount</button>
+      <button class="chip" type="button" data-preset="day">Daytime, usual amount</button>
+      <button class="chip" type="button" data-preset="newcard">New card</button>
+    </div>
+
+    <form id="form">
+      <div class="group">
+        <div class="gt">Transaction</div>
+        <div class="grid">
+          <div><label for="amt">Amount ($)</label><input id="amt" type="number" step="0.01" required></div>
+          <div><label for="category">Category</label>
+            <select id="category">
+              <option value="grocery_pos">grocery_pos</option>
+              <option value="shopping_net">shopping_net</option>
+              <option value="shopping_pos">shopping_pos</option>
+              <option value="gas_transport">gas_transport</option>
+              <option value="misc_net">misc_net</option>
+              <option value="entertainment">entertainment</option>
+              <option value="food_dining">food_dining</option>
+              <option value="health_fitness">health_fitness</option>
+              <option value="home">home</option>
+              <option value="kids_pets">kids_pets</option>
+              <option value="personal_care">personal_care</option>
+              <option value="travel">travel</option>
+            </select>
+          </div>
+          <div><label for="trans_hour">Hour (0-23)</label><input id="trans_hour" type="number" min="0" max="23" required></div>
+          <div><label for="trans_dayofweek">Day of week (Mon=0)</label><input id="trans_dayofweek" type="number" min="0" max="6" required></div>
+          <div><label for="trans_day">Day of month</label><input id="trans_day" type="number" min="1" max="31" required></div>
+          <div><label for="trans_month">Month</label><input id="trans_month" type="number" min="1" max="12" required></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="gt">Customer and merchant</div>
+        <div class="grid">
+          <div><label for="customer_age">Customer age</label><input id="customer_age" type="number" required></div>
+          <div><label for="merchant_distance_km">Merchant distance (km)</label><input id="merchant_distance_km" type="number" step="0.1" required></div>
+          <div><label for="is_weekend">Weekend (1 = yes)</label><input id="is_weekend" type="number" min="0" max="1" required></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="gt">Card history (before this transaction)</div>
+        <div class="grid">
+          <div><label for="card_txn_count_prev">Card transactions so far</label><input id="card_txn_count_prev" type="number" min="0" required></div>
+          <div><label for="card_avg_amt_prev">Card average ($, empty = no history)</label><input id="card_avg_amt_prev" type="number" step="0.01" placeholder="null"></div>
+          <div><label for="card_max_amt_prev">Card max ($, empty = no history)</label><input id="card_max_amt_prev" type="number" step="0.01" placeholder="null"></div>
+          <div><label for="time_since_last_txn_min">Minutes since last txn</label><input id="time_since_last_txn_min" type="number" step="1" placeholder="null"></div>
+          <div><label for="amt_to_card_avg_ratio">Amount / card average</label><input id="amt_to_card_avg_ratio" type="number" step="0.01" placeholder="null"></div>
+          <div><label for="has_card_history">Has card history (1/0)</label><input id="has_card_history" type="number" min="0" max="1" required></div>
+          <div><label for="txn_count_prev_1h">Transactions last 1h</label><input id="txn_count_prev_1h" type="number" min="0" required></div>
+          <div><label for="txn_count_prev_24h">Transactions last 24h</label><input id="txn_count_prev_24h" type="number" min="0" required></div>
+          <div><label for="amount_sum_prev_1h">Amount sum last 1h ($)</label><input id="amount_sum_prev_1h" type="number" step="0.01" required></div>
+          <div><label for="amount_sum_prev_24h">Amount sum last 24h ($)</label><input id="amount_sum_prev_24h" type="number" step="0.01" required></div>
+        </div>
+      </div>
+
+      <button class="primary" type="submit" id="submitBtn">Check transaction</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Result</h2>
+    <p class="hint">From the model, exactly as trained.</p>
+    <div id="result" class="empty">No transaction checked yet.</div>
+    <div id="error" class="err"></div>
+    <div class="meta">
+      API: <span id="apiUrl">http://127.0.0.1:8000/predict</span><br>
+      Decision rule: fraud score at or above the model threshold.
+    </div>
+  </section>
+</main>
+
+<script>
+const API_URL = "http://127.0.0.1:8000/predict";
+const FIELDS = [
+  "amt","category","trans_hour","trans_day","trans_month","trans_dayofweek",
+  "is_weekend","customer_age","merchant_distance_km","card_txn_count_prev",
+  "card_avg_amt_prev","card_max_amt_prev","time_since_last_txn_min",
+  "amt_to_card_avg_ratio","txn_count_prev_1h","txn_count_prev_24h",
+  "amount_sum_prev_1h","amount_sum_prev_24h","has_card_history"
+];
+const NUMERIC = FIELDS.filter(f => f !== "category");
+
+const PRESETS = {
+  night: { amt: 980, category: "shopping_net", trans_hour: 3, trans_day: 5, trans_month: 6,
+           trans_dayofweek: 2, is_weekend: 0, customer_age: 23, merchant_distance_km: 140,
+           card_txn_count_prev: 0, card_avg_amt_prev: "", card_max_amt_prev: "",
+           time_since_last_txn_min: "", amt_to_card_avg_ratio: "",
+           txn_count_prev_1h: 4, txn_count_prev_24h: 9,
+           amount_sum_prev_1h: 960, amount_sum_prev_24h: 2100, has_card_history: 0 },
+  day:   { amt: 25, category: "grocery_pos", trans_hour: 14, trans_day: 5, trans_month: 6,
+           trans_dayofweek: 2, is_weekend: 0, customer_age: 41, merchant_distance_km: 3.2,
+           card_txn_count_prev: 120, card_avg_amt_prev: 38.5, card_max_amt_prev: 210,
+           time_since_last_txn_min: 180, amt_to_card_avg_ratio: 0.65,
+           txn_count_prev_1h: 1, txn_count_prev_24h: 6,
+           amount_sum_prev_1h: 25, amount_sum_prev_24h: 240, has_card_history: 1 },
+  newcard:{ amt: 420, category: "shopping_pos", trans_hour: 11, trans_day: 5, trans_month: 6,
+           trans_dayofweek: 2, is_weekend: 0, customer_age: 29, merchant_distance_km: 12,
+           card_txn_count_prev: 0, card_avg_amt_prev: "", card_max_amt_prev: "",
+           time_since_last_txn_min: "", amt_to_card_avg_ratio: "",
+           txn_count_prev_1h: 1, txn_count_prev_24h: 1,
+           amount_sum_prev_1h: 420, amount_sum_prev_24h: 420, has_card_history: 0 }
+};
+
+function fill(values){
+  for (const [k,v] of Object.entries(values)){
+    const el = document.getElementById(k);
+    if (el) el.value = v;
+  }
+}
+
+document.querySelectorAll(".chip").forEach(btn => {
+  btn.addEventListener("click", () => fill(PRESETS[btn.dataset.preset]));
+});
+
+function readForm(){
+  const data = {};
+  for (const f of FIELDS){
+    const raw = document.getElementById(f).value.trim();
+    if (f === "category"){ data[f] = raw; continue; }
+    if (raw === ""){ data[f] = null; continue; }        // null = no history
+    const n = Number(raw);
+    if (Number.isNaN(n)) throw new Error("Please enter a number for " + f);
+    data[f] = n;
+  }
+  return data;
+}
+
+function renderResult(res){
+  const pct = Math.round(res.fraud_score * 100);
+  const isFraud = res.prediction === "Fraud";
+  document.getElementById("result").innerHTML = `
+    <div class="verdict ${isFraud ? "fraud" : "normal"}">${res.prediction}</div>
+    <div class="score">${res.fraud_score.toFixed(4)}</div>
+    <div class="bar"><i style="width:${pct}%;background:${isFraud ? "var(--red)" : "var(--green)"}"></i></div>
+    <div class="meta">Fraud score ${pct}% &middot; threshold ${res.threshold}</div>`;
+  document.getElementById("result").classList.remove("empty");
+}
+
+document.getElementById("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("submitBtn");
+  const errBox = document.getElementById("error");
+  errBox.textContent = "";
+  btn.disabled = true; btn.textContent = "Checking...";
+  try {
+    const payload = readForm();
+    const resp = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const body = await resp.json();
+    if (!resp.ok){
+      throw new Error("API said " + resp.status + ": " + JSON.stringify(body));
+    }
+    renderResult(body);
+  } catch (err) {
+    errBox.textContent = err.message +
+      "\n\nIs the API running? Start it with: uvicorn main:app --reload";
+  } finally {
+    btn.disabled = false; btn.textContent = "Check transaction";
+  }
+});
+
+fill(PRESETS.day);
+</script>
+</body>
+</html>

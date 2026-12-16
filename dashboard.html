@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FraudGuard - Fraud Management Platform</title>
+<style>
+  :root{
+    --purple:#6c4cf1; --purple-50:#f4f1ff; --ink:#101828; --muted:#667085; --line:#e4e7ec;
+    --bg:#f6f7fb; --red:#e5484d; --green:#12a150; --amber:#f5a524;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:Inter,Segoe UI,system-ui,-apple-system,sans-serif;font-size:14px}
+  .app{display:grid;grid-template-columns:210px 1fr;min-height:100vh}
+  aside{background:#fff;border-right:1px solid var(--line);padding:18px 14px}
+  aside h3{font-size:13px;margin:0 0 2px}
+  aside .tiny{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
+  .sideblock{margin-bottom:18px}
+  .sideblock .lab{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .alertrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;
+            padding:7px 9px;margin-bottom:6px;font-size:12px;background:#fff}
+  .dot{width:8px;height:8px;border-radius:50%}
+  .sim{background:var(--purple);color:#fff;border:0;border-radius:8px;padding:9px 10px;width:100%;
+       font-size:12px;font-weight:600;cursor:pointer;margin-bottom:8px}
+  .simrow{display:flex;gap:8px}
+  .simrow button{flex:1;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 0;
+                 font-size:12px;cursor:pointer;color:#98a2b3}
+  .refresh{font-size:10px;color:var(--muted);margin-top:8px}
+  .main{display:flex;flex-direction:column;min-width:0}
+  header{display:flex;align-items:center;gap:12px;padding:12px 22px;background:#fff;border-bottom:1px solid var(--line)}
+  .logo{width:30px;height:30px;border-radius:8px;background:var(--purple);color:#fff;display:grid;
+        place-items:center;font-weight:700;font-size:13px}
+  .brand b{font-size:15px}
+  .brand span{display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .hspace{flex:1}
+  .pill{border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:12px;background:#fff}
+  .pill.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+  .nav{display:flex;gap:8px;padding:12px 22px 0;flex-wrap:wrap}
+  .nav button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 16px;
+              font-size:12px;cursor:pointer;color:var(--ink)}
+  .nav button.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+  .nav button[disabled]{color:#b9bfca;cursor:not-allowed}
+  main{padding:18px 22px 40px}
+  .headline{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+  .headline h1{font-size:22px;margin:0}
+  .headline p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+  .export{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;
+          padding:9px 14px;font-size:12px;cursor:pointer}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+       border-left:3px solid var(--line)}
+  .kpi .t{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .kpi .v{font-size:22px;font-weight:700;margin-top:4px}
+  .kpi .s{font-size:10px;color:var(--muted);margin-top:2px}
+  .kpi.a{border-left-color:var(--amber)} .kpi.r{border-left-color:var(--red)}
+  .kpi.b{border-left-color:#2e90fa} .kpi.g{border-left-color:var(--green)}
+  .kpi.p{border-left-color:var(--purple)}
+  .cols{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h2{font-size:14px;margin:0}
+  .card .sub{font-size:11px;color:var(--muted);margin:3px 0 12px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;
+        font-size:11px;cursor:pointer;color:#475467}
+  .chip.on{border-color:var(--purple);color:var(--purple);background:var(--purple-50)}
+  .search{display:flex;gap:8px;margin-bottom:10px}
+  .search input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+     padding:8px 6px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}
+  td{padding:9px 6px;border-bottom:1px solid #f2f4f7;white-space:nowrap}
+  tr.row{cursor:pointer} tr.row:hover{background:#fafaff} tr.sel{background:var(--purple-50)}
+  .mico{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;
+        background:var(--purple-50);color:var(--purple);font-size:10px;margin-right:7px;vertical-align:middle}
+  .score{font-weight:700}
+  .hi{color:var(--red)} .md{color:var(--amber)} .lo{color:var(--green)}
+  .tag{font-size:10px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+  .tag.flagged{color:var(--red);background:#fef3f2;border-color:#fbd5d5}
+  .tag.approved{color:var(--green);background:#ecfdf3;border-color:#c7ebd5}
+  .tag.blocked{color:#fff;background:var(--red);border-color:var(--red)}
+  .count{font-size:11px;color:var(--muted);margin-top:10px}
+  .err{color:var(--red);font-size:12px;margin-top:8px}
+  .empty{color:var(--muted);font-size:12px}
+  .big{font-size:38px;font-weight:700;margin:14px 0 8px}
+  .bar{height:9px;border-radius:999px;background:#eef0f4;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;transition:width .3s}
+  .action{border-radius:10px;padding:10px 12px;font-size:12px;font-weight:600;margin:14px 0}
+  .action.block{background:#fef3f2;color:var(--red);border:1px solid #fbd5d5}
+  .action.review{background:#fffaeb;color:#b54708;border:1px solid #fde7c3}
+  .action.ok{background:#ecfdf3;color:var(--green);border:1px solid #c7ebd5}
+  .why{margin:8px 0 0;padding:0;list-style:none}
+  .why li{font-size:11px;background:#f9fafb;border:1px solid var(--line);border-radius:7px;
+          padding:7px 9px;margin-bottom:5px;color:#344054}
+  .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .btns button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;
+               font-size:12px;cursor:pointer}
+  .btns button.primary{background:var(--purple);color:#fff;border-color:var(--purple)}
+  .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .mini div{background:#f9fafb;border:1px solid var(--line);border-radius:8px;padding:8px}
+  .mini .t{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .mini .v{font-size:15px;font-weight:700;margin-top:3px}
+  .brow{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px}
+  .brow .nm{width:120px;color:#475467}
+  .brow .track{flex:1;height:12px;border-radius:999px;background:#eef0f4;overflow:hidden}
+  .brow .track>i{display:block;height:100%}
+  .brow .val{width:38px;text-align:right;color:var(--muted)}
+  @media (max-width:1150px){.app{grid-template-columns:1fr}aside{display:none}
+    .cols{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h3>Control panel</h3>
+    <p class="tiny">Alerts, live data and simulation</p>
+    <div class="sideblock">
+      <div class="lab">Alert status</div>
+      <div class="alertrow"><span class="dot" style="background:var(--red)"></span>High risk &middot; <b id="sideHigh">0</b></div>
+      <div class="alertrow"><span class="dot" style="background:var(--amber)"></span>Medium risk &middot; <b id="sideMed">0</b></div>
+      <div class="alertrow"><span class="dot" style="background:var(--green)"></span>Low risk &middot; <b id="sideLow">0</b></div>
+    </div>
+    <div class="sideblock">
+      <div class="lab">Live simulation</div>
+      <button class="sim" id="simBtn">&#9654; Simulate 20</button>
+      <div class="simrow">
+        <button disabled title="Demo only">Start</button>
+        <button disabled title="Demo only">Stop</button>
+      </div>
+      <div class="refresh">&#9679; Live refresh (3s)</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header>
+      <div class="logo">FG</div>
+      <div class="brand"><b>FraudGuard</b><span>Fraud management platform</span></div>
+      <div class="hspace"></div>
+      <div class="pill">Synthesis (test project)</div>
+      <div class="pill active">System active</div>
+      <div class="pill">Senior Analyst &#9662;</div>
+    </header>
+
+    <div class="nav">
+      <button class="on" data-view="dashboard">Dashboard</button>
+      <button disabled title="Not built yet">Customers</button>
+      <button data-view="blocklist">Blocklist</button>
+      <button disabled title="No design for this tab yet">Risk</button>
+      <button data-view="impact">Impact</button>
+      <button disabled title="No design for this tab yet">BI Bench</button>
+      <button data-view="model">Model quality</button>
+      <button data-view="overview">Overview</button>
+      <button onclick="location.href='index.html'">Score</button>
+      <button disabled title="Not built yet">Log</button>
+    </div>
+
+    <main>
+      <section class="view" id="view-dashboard">
+      <div class="headline">
+        <div>
+          <h1>Fraud Detection Dashboard</h1>
+          <p>Real-time transaction monitoring and risk analysis</p>
+        </div>
+        <button class="export" id="exportBtn">Export report</button>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="cols">
+        <section class="card">
+          <h2>Transactions</h2>
+          <p class="sub">Select a transaction to inspect its risk assessment.</p>
+          <div class="chips" id="levelChips"></div>
+          <div class="chips" id="statusChips"></div>
+          <div class="search"><input id="q" placeholder="Search customer, merchant or transaction id" /></div>
+          <div style="overflow:auto">
+            <table>
+              <thead><tr>
+                <th>Merchant</th><th>Customer</th><th>Risk score</th><th>Level</th>
+                <th>Amount ($)</th><th>Country</th><th>Status</th>
+              </tr></thead>
+              <tbody id="tbody"><tr><td colspan="7" class="empty">Scoring transactions...</td></tr></tbody>
+            </table>
+          </div>
+          <div class="count" id="count"></div>
+          <div class="err" id="err"></div>
+        </section>
+
+        <section class="card" id="panel"></section>
+      </div>
+      </section>
+
+      <section class="view" id="view-blocklist" hidden>
+        <div class="headline">
+          <div><h1>Blocklist</h1><p>Customers you decided to block, with the reason</p></div>
+        </div>
+        <div class="kpis" id="blockKpis"></div>
+        <section class="card">
+          <h2>Blocked transactions</h2>
+          <p class="sub">Block a transaction from the dashboard analysis panel and it lands here.</p>
+          <div id="blockTable"></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-model" hidden>
+        <div class="headline">
+          <div><h1>Model quality</h1><p>Every number on this page is read from the model's own evaluation_results.json</p></div>
+        </div>
+        <div class="kpis" id="modelKpis" style="grid-template-columns:repeat(3,1fr)"></div>
+        <div class="cols">
+          <section class="card">
+            <h2>Confusion matrix &middot; test set</h2>
+            <p class="sub" id="cmSub">Actual vs predicted at the model threshold</p>
+            <div id="cmTable"></div>
+          </section>
+          <section class="card">
+            <h2>Model facts</h2>
+            <p class="sub">From model_metadata.json, unchanged</p>
+            <ul class="why" id="modelFacts"></ul>
+          </section>
+        </div>
+        <div class="cols" style="margin-top:16px">
+          <section class="card">
+            <h2>Validation vs test</h2>
+            <p class="sub">Two held-out sets, the same trained model</p>
+            <div id="valTable"></div>
+          </section>
+          <section class="card">
+            <h2>What the score means</h2>
+            <p class="sub">Read this before quoting a percentage</p>
+            <ul class="why">
+              <li>The fraud score is the model's probability for the fraud class. It is not verified as a calibrated probability.</li>
+              <li>The model calls a transaction Fraud at or above <b id="thrTxt">0.17183</b>, the threshold from model_metadata.json.</li>
+              <li>The Low / Medium / High labels in the transaction list are display bands of this dashboard, not numbers from the model.</li>
+              <li>The Impact page uses the measured rates below; the review cost and the fraud amount are your own inputs.</li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-impact" hidden>
+        <div class="headline">
+          <div><h1>Impact</h1><p>What the model would save, using its measured rates</p></div>
+        </div>
+        <div class="cols">
+          <section class="card">
+            <h2>Projection</h2>
+            <p class="sub">Change the inputs; the model rates stay fixed at their measured values.</p>
+            <div class="mini" style="grid-template-columns:1fr 1fr">
+              <div><div class="t">Cost of one manual review (EGP)</div>
+                <input id="impCost" type="number" value="900" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px"></div>
+              <div><div class="t">Transactions to project</div>
+                <input id="impCount" type="number" value="100000" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px"></div>
+              <div><div class="t">Fraud rate (%) &middot; test set: <span id="rateReal">0.386</span></div>
+                <input id="impRate" type="number" step="0.001" value="0.386" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px"></div>
+              <div><div class="t">Average fraud amount (EGP)</div>
+                <input id="impAmt" type="number" value="2000" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px"></div>
+            </div>
+            <div class="kpis" id="impKpis" style="grid-template-columns:repeat(2,1fr);margin-top:14px"></div>
+          </section>
+          <section class="card">
+            <h2>Measured on the test set</h2>
+            <p class="sub">Not a projection: the model's own results</p>
+            <div class="kpis" id="impMeasured" style="grid-template-columns:repeat(2,1fr)"></div>
+            <h2 style="margin-top:18px">How the projection is calculated</h2>
+            <ul class="why" id="impBasis"></ul>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-overview" hidden>
+        <div class="headline">
+          <div><h1>Overview</h1><p>Charts built from the transactions loaded right now</p></div>
+        </div>
+        <div class="cols">
+          <section class="card">
+            <h2>Risk levels</h2>
+            <p class="sub">Share of loaded transactions per level</p>
+            <div id="ovLevels"></div>
+          </section>
+          <section class="card">
+            <h2>High-risk alerts by merchant</h2>
+            <p class="sub">Flagged transactions per merchant type</p>
+            <div id="ovMerchants"></div>
+          </section>
+        </div>
+        <section class="card" style="margin-top:16px">
+          <h2>Status summary</h2>
+          <p class="sub">Decisions taken so far</p>
+          <div class="kpis" id="ovStatus" style="grid-template-columns:repeat(4,1fr)"></div>
+        </section>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+// data.js (made by make_features.py from your own CSV) wins when it exists.
+const TXNS = (window.TXNS_EXTRA && window.TXNS_EXTRA.length) ? window.TXNS_EXTRA : [{"id": "TXN-20300", "merchant": "Health Fitness", "customer": "user_0012", "country": "EG", "features": {"amt": 114.11, "category": "health_fitness", "trans_hour": 8, "trans_day": 4, "trans_month": 12, "trans_dayofweek": 4, "is_weekend": 0, "customer_age": 58, "merchant_distance_km": 7.2, "card_txn_count_prev": 42, "card_avg_amt_prev": 88.34, "card_max_amt_prev": 231.14, "time_since_last_txn_min": 2064.6, "amt_to_card_avg_ratio": 1.29, "txn_count_prev_1h": 1, "txn_count_prev_24h": 7, "amount_sum_prev_1h": 114.11, "amount_sum_prev_24h": 245.24, "has_card_history": 1}}, {"id": "TXN-20301", "merchant": "Travel", "customer": "user_0012", "country": "US", "features": {"amt": 648.96, "category": "travel", "trans_hour": 3, "trans_day": 12, "trans_month": 12, "trans_dayofweek": 1, "is_weekend": 0, "customer_age": 23, "merchant_distance_km": 255.3, "card_txn_count_prev": 0, "card_avg_amt_prev": 42.86, "card_max_amt_prev": 128.58, "time_since_last_txn_min": 2784.2, "amt_to_card_avg_ratio": 15.14, "txn_count_prev_1h": 5, "txn_count_prev_24h": 10, "amount_sum_prev_1h": 1857.59, "amount_sum_prev_24h": 3695.03, "has_card_history": 1}}, {"id": "TXN-20302", "merchant": "Gas Transport", "customer": "user_0027", "country": "EG", "features": {"amt": 17.17, "category": "gas_transport", "trans_hour": 16, "trans_day": 11, "trans_month": 11, "trans_dayofweek": 3, "is_weekend": 0, "customer_age": 53, "merchant_distance_km": 10.6, "card_txn_count_prev": 216, "card_avg_amt_prev": 51.42, "card_max_amt_prev": 206.83, "time_since_last_txn_min": 203.5, "amt_to_card_avg_ratio": 0.33, "txn_count_prev_1h": 2, "txn_count_prev_24h": 7, "amount_sum_prev_1h": 34.34, "amount_sum_prev_24h": 38.5, "has_card_history": 1}}, {"id": "TXN-20303", "merchant": "Shopping Net", "customer": "user_0031", "country": "EG", "features": {"amt": 1169.62, "category": "shopping_net", "trans_hour": 3, "trans_day": 3, "trans_month": 11, "trans_dayofweek": 2, "is_weekend": 0, "customer_age": 23, "merchant_distance_km": 671.5, "card_txn_count_prev": 0, "card_avg_amt_prev": null, "card_max_amt_prev": null, "time_since_last_txn_min": null, "amt_to_card_avg_ratio": null, "txn_count_prev_1h": 4, "txn_count_prev_24h": 5, "amount_sum_prev_1h": 1169.62, "amount_sum_prev_24h": 3033.74, "has_card_history": 0}}, {"id": "TXN-20304", "merchant": "Misc Net", "customer": "user_0030", "country": "DE", "features": {"amt": 448.54, "category": "misc_net", "trans_hour": 3, "trans_day": 22, "trans_month": 12, "trans_dayofweek": 0, "is_weekend": 0, "customer_age": 28, "merchant_distance_km": 583.5, "card_txn_count_prev": 0, "card_avg_amt_prev": null, "card_max_amt_prev": null, "time_since_last_txn_min": null, "amt_to_card_avg_ratio": null, "txn_count_prev_1h": 4, "txn_count_prev_24h": 3, "amount_sum_prev_1h": 448.54, "amount_sum_prev_24h": 1091.41, "has_card_history": 0}}, {"id": "TXN-20305", "merchant": "Shopping Net", "customer": "user_0026", "country": "GB", "features": {"amt": 400.83, "category": "shopping_net", "trans_hour": 4, "trans_day": 3, "trans_month": 11, "trans_dayofweek": 3, "is_weekend": 0, "customer_age": 21, "merchant_distance_km": 149.8, "card_txn_count_prev": 2, "card_avg_amt_prev": null, "card_max_amt_prev": null, "time_since_last_txn_min": null, "amt_to_card_avg_ratio": null, "txn_count_prev_1h": 3, "txn_count_prev_24h": 11, "amount_sum_prev_1h": 714.24, "amount_sum_prev_24h": 2198.83, "has_card_history": 0}}, {"id": "TXN-20306", "merchant": "Shopping Pos", "customer": "user_0015", "country": "EG", "features": {"amt": 106.94, "category": "shopping_pos", "trans_hour": 21, "trans_day": 5, "trans_month": 11, "trans_dayofweek": 5, "is_weekend": 1, "customer_age": 57, "merchant_distance_km": 3.7, "card_txn_count_prev": 136, "card_avg_amt_prev": 89.05, "card_max_amt_prev": 374.62, "time_since_last_txn_min": 931.6, "amt_to_card_avg_ratio": 1.2, "txn_count_prev_1h": 0, "txn_count_prev_24h": 3, "amount_sum_prev_1h": 0.0, "amount_sum_prev_24h": 200.34, "has_card_history": 1}}, {"id": "TXN-20307", "merchant": "Misc Net", "customer": "user_0033", "country": "EG", "features": {"amt": 787.97, "category": "misc_net", "trans_hour": 2, "trans_day": 20, "trans_month": 12, "trans_dayofweek": 1, "is_weekend": 0, "customer_age": 22, "merchant_distance_km": 361.4, "card_txn_count_prev": 0, "card_avg_amt_prev": null, "card_max_amt_prev": null, "time_since_last_txn_min": null, "amt_to_card_avg_ratio": null, "txn_count_prev_1h": 2, "txn_count_prev_24h": 4, "amount_sum_prev_1h": 787.97, "amount_sum_prev_24h": 1630.45, "has_card_history": 0}}, {"id": "TXN-20308", "merchant": "Health Fitness", "customer": "user_0001", "country": "EG", "features": {"amt": 59.14, "category": "health_fitness", "trans_hour": 14, "trans_day": 11, "trans_month": 11, "trans_dayofweek": 0, "is_weekend": 0, "customer_age": 47, "merchant_distance_km": 5.1, "card_txn_count_prev": 56, "card_avg_amt_prev": 53.71, "card_max_amt_prev": 188.04, "time_since_last_txn_min": 481.7, "amt_to_card_avg_ratio": 1.1, "txn_count_prev_1h": 0, "txn_count_prev_24h": 8, "amount_sum_prev_1h": 0.0, "amount_sum_prev_24h": 131.9, "has_card_history": 1}}, {"id": "TXN-20309", "merchant": "Gas Transport", "customer": "user_0031", "country": "AE", "features": {"amt": 68.1, "category": "gas_transport", "trans_hour": 17, "trans_day": 4, "trans_month": 12, "trans_dayofweek": 3, "is_weekend": 0, "customer_age": 23, "merchant_distance_km": 1.3, "card_txn_count_prev": 83, "card_avg_amt_prev": 62.98, "card_max_amt_prev": 180.84, "time_since_last_txn_min": 627.9, "amt_to_card_avg_ratio": 1.08, "txn_count_prev_1h": 1, "txn_count_prev_24h": 6, "amount_sum_prev_1h": 68.1, "amount_sum_prev_24h": 247.45, "has_card_history": 1}}, {"id": "TXN-20310", "merchant": "Travel", "customer": "user_0006", "country": "GB", "features": {"amt": 487.11, "category": "travel", "trans_hour": 1, "trans_day": 25, "trans_month": 12, "trans_dayofweek": 5, "is_weekend": 1, "customer_age": 30, "merchant_distance_km": 316.9, "card_txn_count_prev": 3, "card_avg_amt_prev": 22.26, "card_max_amt_prev": 66.78, "time_since_last_txn_min": 701.6, "amt_to_card_avg_ratio": 21.88, "txn_count_prev_1h": 4, "txn_count_prev_24h": 7, "amount_sum_prev_1h": 1495.53, "amount_sum_prev_24h": 2755.38, "has_card_history": 1}}, {"id": "TXN-20311", "merchant": "Food Dining", "customer": "user_0034", "country": "AE", "features": {"amt": 66.06, "category": "food_dining", "trans_hour": 13, "trans_day": 24, "trans_month": 11, "trans_dayofweek": 1, "is_weekend": 0, "customer_age": 36, "merchant_distance_km": 6.6, "card_txn_count_prev": 229, "card_avg_amt_prev": 55.19, "card_max_amt_prev": 225.79, "time_since_last_txn_min": 1483.4, "amt_to_card_avg_ratio": 1.2, "txn_count_prev_1h": 0, "txn_count_prev_24h": 4, "amount_sum_prev_1h": 0.0, "amount_sum_prev_24h": 342.36, "has_card_history": 1}}, {"id": "TXN-20312", "merchant": "Shopping Net", "customer": "user_0014", "country": "AE", "features": {"amt": 513.34, "category": "shopping_net", "trans_hour": 1, "trans_day": 16, "trans_month": 11, "trans_dayofweek": 2, "is_weekend": 0, "customer_age": 28, "merchant_distance_km": 231.1, "card_txn_count_prev": 1, "card_avg_amt_prev": 58.04, "card_max_amt_prev": 174.12, "time_since_last_txn_min": 2567.8, "amt_to_card_avg_ratio": 8.84, "txn_count_prev_1h": 4, "txn_count_prev_24h": 10, "amount_sum_prev_1h": 637.37, "amount_sum_prev_24h": 1236.45, "has_card_history": 1}}, {"id": "TXN-20313", "merchant": "Health Fitness", "customer": "user_0012", "country": "NG", "features": {"amt": 77.9, "category": "health_fitness", "trans_hour": 21, "trans_day": 25, "trans_month": 11, "trans_dayofweek": 3, "is_weekend": 0, "customer_age": 22, "merchant_distance_km": 6.0, "card_txn_count_prev": 197, "card_avg_amt_prev": 44.08, "card_max_amt_prev": 181.07, "time_since_last_txn_min": 2008.1, "amt_to_card_avg_ratio": 1.77, "txn_count_prev_1h": 0, "txn_count_prev_24h": 7, "amount_sum_prev_1h": 0.0, "amount_sum_prev_24h": 391.09, "has_card_history": 1}}, {"id": "TXN-20314", "merchant": "Misc Net", "customer": "user_0023", "country": "EG", "features": {"amt": 773.48, "category": "misc_net", "trans_hour": 1, "trans_day": 27, "trans_month": 12, "trans_dayofweek": 5, "is_weekend": 1, "customer_age": 32, "merchant_distance_km": 228.2, "card_txn_count_prev": 0, "card_avg_amt_prev": 22.65, "card_max_amt_prev": 67.95, "time_since_last_txn_min": 1159.0, "amt_to_card_avg_ratio": 34.15, "txn_count_prev_1h": 3, "txn_count_prev_24h": 12, "amount_sum_prev_1h": 2021.11, "amount_sum_prev_24h": 1999.21, "has_card_history": 1}}, {"id": "TXN-20315", "merchant": "Shopping Net", "customer": "user_0013", "country": "US", "features": {"amt": 838.93, "category": "shopping_net", "trans_hour": 0, "trans_day": 5, "trans_month": 12, "trans_dayofweek": 6, "is_weekend": 1, "customer_age": 18, "merchant_distance_km": 749.5, "card_txn_count_prev": 0, "card_avg_amt_prev": null, "card_max_amt_prev": null, "time_since_last_txn_min": null, "amt_to_card_avg_ratio": null, "txn_count_prev_1h": 1, "txn_count_prev_24h": 5, "amount_sum_prev_1h": 838.93, "amount_sum_prev_24h": 2096.48, "has_card_history": 0}}, {"id": "TXN-20316", "merchant": "Food Dining", "customer": "user_0033", "country": "EG", "features": {"amt": 11.14, "category": "food_dining", "trans_hour": 12, "trans_day": 22, "trans_month": 12, "trans_dayofweek": 6, "is_weekend": 1, "customer_age": 54, "merchant_distance_km": 3.3, "card_txn_count_prev": 180, "card_avg_amt_prev": 42.82, "card_max_amt_prev": 165.32, "time_since_last_txn_min": 2007.0, "amt_to_card_avg_ratio": 0.26, "txn_count_prev_1h": 0, "txn_count_prev_24h": 6, "amount_sum_prev_1h": 0.0, "amount_sum_prev_24h": 61.71, "has_card_history": 1}}, {"id": "TXN-20317", "merchant": "Health Fitness", "customer": "user_0004", "country": "DE", "features": {"amt": 67.56, "category": "health_fitness", "trans_hour": 16, "trans_day": 24, "trans_month": 11, "trans_dayofweek": 4, "is_weekend": 0, "customer_age": 23, "merchant_distance_km": 10.5, "card_txn_count_prev": 228, "card_avg_amt_prev": 32.82, "card_max_amt_prev": 82.37, "time_since_last_txn_min": 1924.0, "amt_to_card_avg_ratio": 2.06, "txn_count_prev_1h": 0, "txn_count_prev_24h": 3, "amount_sum_prev_1h": 0.0, "amount_sum_prev_24h": 245.29, "has_card_history": 1}}, {"id": "TXN-20318", "merchant": "Entertainment", "customer": "user_0040", "country": "US", "features": {"amt": 709.4, "category": "entertainment", "trans_hour": 1, "trans_day": 3, "trans_month": 12, "trans_dayofweek": 2, "is_weekend": 0, "customer_age": 21, "merchant_distance_km": 159.5, "card_txn_count_prev": 2, "card_avg_amt_prev": null, "card_max_amt_prev": null, "time_since_last_txn_min": null, "amt_to_card_avg_ratio": null, "txn_count_prev_1h": 2, "txn_count_prev_24h": 12, "amount_sum_prev_1h": 1107.89, "amount_sum_prev_24h": 3575.36, "has_card_history": 0}}, {"id": "TXN-20319", "merchant": "Shopping Pos", "customer": "user_0027", "country": "EG", "features": {"amt": 85.59, "category": "shopping_pos", "trans_hour": 16, "trans_day": 7, "trans_month": 12, "trans_dayofweek": 1, "is_weekend": 0, "customer_age": 56, "merchant_distance_km": 9.8, "card_txn_count_prev": 159, "card_avg_amt_prev": 85.91, "card_max_amt_prev": 364.95, "time_since_last_txn_min": 2107.4, "amt_to_card_avg_ratio": 1.0, "txn_count_prev_1h": 1, "txn_count_prev_24h": 9, "amount_sum_prev_1h": 85.59, "amount_sum_prev_24h": 472.23, "has_card_history": 1}}, {"id": "TXN-20320", "merchant": "Gas Transport", "customer": "user_0007", "country": "NG", "features": {"amt": 51.94, "category": "gas_transport", "trans_hour": 9, "trans_day": 5, "trans_month": 12, "trans_dayofweek": 1, "is_weekend": 0, "customer_age": 37, "merchant_distance_km": 5.4, "card_txn_count_prev": 84, "card_avg_amt_prev": 66.86, "card_max_amt_prev": 298.18, "time_since_last_txn_min": 2156.0, "amt_to_card_avg_ratio": 0.78, "txn_count_prev_1h": 0, "txn_count_prev_24h": 6, "amount_sum_prev_1h": 0.0, "amount_sum_prev_24h": 111.33, "has_card_history": 1}}, {"id": "TXN-20321", "merchant": "Travel", "customer": "user_0030", "country": "AE", "features": {"amt": 830.96, "category": "travel", "trans_hour": 2, "trans_day": 1, "trans_month": 12, "trans_dayofweek": 4, "is_weekend": 0, "customer_age": 25, "merchant_distance_km": 306.0, "card_txn_count_prev": 3, "card_avg_amt_prev": null, "card_max_amt_prev": null, "time_since_last_txn_min": null, "amt_to_card_avg_ratio": null, "txn_count_prev_1h": 3, "txn_count_prev_24h": 10, "amount_sum_prev_1h": 1360.32, "amount_sum_prev_24h": 4062.23, "has_card_history": 0}}, {"id": "TXN-20322", "merchant": "Shopping Pos", "customer": "user_0012", "country": "GB", "features": {"amt": 86.75, "category": "shopping_pos", "trans_hour": 13, "trans_day": 9, "trans_month": 11, "trans_dayofweek": 6, "is_weekend": 1, "customer_age": 55, "merchant_distance_km": 7.7, "card_txn_count_prev": 161, "card_avg_amt_prev": 87.25, "card_max_amt_prev": 242.74, "time_since_last_txn_min": 2207.0, "amt_to_card_avg_ratio": 0.99, "txn_count_prev_1h": 0, "txn_count_prev_24h": 2, "amount_sum_prev_1h": 0.0, "amount_sum_prev_24h": 162.94, "has_card_history": 1}}, {"id": "TXN-20323", "merchant": "Shopping Pos", "customer": "user_0005", "country": "GB", "features": {"amt": 92.65, "category": "shopping_pos", "trans_hour": 21, "trans_day": 23, "trans_month": 11, "trans_dayofweek": 3, "is_weekend": 0, "customer_age": 38, "merchant_distance_km": 5.2, "card_txn_count_prev": 167, "card_avg_amt_prev": 84.34, "card_max_amt_prev": 331.16, "time_since_last_txn_min": 1690.0, "amt_to_card_avg_ratio": 1.1, "txn_count_prev_1h": 0, "txn_count_prev_24h": 5, "amount_sum_prev_1h": 0.0, "amount_sum_prev_24h": 162.96, "has_card_history": 1}}, {"id": "TXN-20324", "merchant": "Grocery Pos", "customer": "user_0009", "country": "EG", "features": {"amt": 113.1, "category": "grocery_pos", "trans_hour": 20, "trans_day": 14, "trans_month": 12, "trans_dayofweek": 4, "is_weekend": 0, "customer_age": 38, "merchant_distance_km": 1.5, "card_txn_count_prev": 249, "card_avg_amt_prev": 35.57, "card_max_amt_prev": 112.44, "time_since_last_txn_min": 318.4, "amt_to_card_avg_ratio": 3.18, "txn_count_prev_1h": 0, "txn_count_prev_24h": 6, "amount_sum_prev_1h": 0.0, "amount_sum_prev_24h": 675.7, "has_card_history": 1}}];
+// The API can run on any port; the page finds it on load (8000 first, then 8010, 8001, 8080).
+let BASE_URL = "http://127.0.0.1:8000";
+let API_URL = BASE_URL + "/predict";
+const API_PORTS = [8000, 8010, 8001, 8080];
+
+async function findApi(){
+  let fallback = null;
+  const bases = [];
+  // If the page itself was opened from the API (http://127.0.0.1:PORT/), that origin comes first.
+  if (location.protocol === "http:" || location.protocol === "https:") bases.push(location.origin);
+  API_PORTS.forEach(p => bases.push("http://127.0.0.1:" + p));
+  for (const base of bases){
+    try {
+      const m = await fetch(base + "/metrics", { cache: "no-store" });
+      if (m.ok) { const body = await m.json(); if (body && body.available) { BASE_URL = base; API_URL = base + "/predict"; return; } }
+    } catch (e) { }
+    if (!fallback){
+      try { const h = await fetch(base + "/health", { cache: "no-store" }); if (h.ok) fallback = base; } catch (e) { }
+    }
+  }
+  if (fallback){ BASE_URL = fallback; API_URL = fallback + "/predict"; }
+}
+const REVIEW_AT = 0.24, ALERT_AT = 0.35, BLOCK_AT = 0.77;
+
+const state = { scored: [], level: "all", status: "all", query: "", selected: null };
+
+function levelOf(s){
+  if (s >= BLOCK_AT) return "High";
+  if (s >= ALERT_AT) return "Medium";
+  return "Low";
+}
+
+async function scoreOne(txn){
+  const resp = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(txn.features)
+  });
+  if (!resp.ok) throw new Error("API " + resp.status);
+  const body = await resp.json();
+  const score = body.fraud_score;
+  const status = score >= ALERT_AT ? "Flagged" : "Approved";
+  return Object.assign({}, txn, { score: score, prediction: body.prediction, status: status });
+}
+
+function reasons(t){
+  const f = t.features, out = [];
+  if (f.has_card_history === 0) out.push("No card history before this transaction");
+  if (f.amt_to_card_avg_ratio && f.amt_to_card_avg_ratio > 3)
+    out.push("Amount anomaly: " + f.amt_to_card_avg_ratio.toFixed(1) + "x the card average");
+  if (f.merchant_distance_km > 50)
+    out.push("Distance from usual area: " + Math.round(f.merchant_distance_km) + " km");
+  if (f.trans_hour <= 5) out.push("Unusual hour: " + f.trans_hour + ":00");
+  if (f.txn_count_prev_1h >= 3)
+    out.push("Velocity: " + f.txn_count_prev_1h + " transactions in the last hour");
+  if (t.country !== "EG") out.push("Country mismatch: " + t.country);
+  return out.length ? out : ["No strong risk signal: the profile looks typical"];
+}
+
+function kpis(){
+  const s = state.scored;
+  const flagged = s.filter(t => t.status === "Flagged").length;
+  const high = s.filter(t => levelOf(t.score) === "High").length;
+  const review = s.filter(t => t.score >= REVIEW_AT && t.score < ALERT_AT).length;
+  const blocked = s.filter(t => t.status === "Blocked").length;
+  const avg = s.length ? s.reduce((a, t) => a + t.score, 0) / s.length : 0;
+  const cards = [
+    ["a", "Flagged", flagged, "out of " + s.length],
+    ["r", "High risk alerts", high, "score 0.77 or above"],
+    ["b", "Under review", review, "waiting for analyst"],
+    ["g", "Blocked", blocked, "blocked transactions"],
+    ["p", "Avg risk score", Math.round(avg * 100) + "%", "across all transactions"]
+  ];
+  document.getElementById("kpis").innerHTML = cards.map(c =>
+    '<div class="kpi ' + c[0] + '"><div class="t">' + c[1] + '</div><div class="v">' + c[2] +
+    '</div><div class="s">' + c[3] + '</div></div>').join("");
+  document.getElementById("sideHigh").textContent = high;
+  document.getElementById("sideMed").textContent = s.filter(t => levelOf(t.score) === "Medium").length;
+  document.getElementById("sideLow").textContent = s.filter(t => levelOf(t.score) === "Low").length;
+}
+
+function chips(){
+  const s = state.scored;
+  const levels = [["all", "All " + s.length],
+    ["high", "High " + s.filter(t => levelOf(t.score) === "High").length],
+    ["medium", "Medium " + s.filter(t => levelOf(t.score) === "Medium").length],
+    ["low", "Low " + s.filter(t => levelOf(t.score) === "Low").length]];
+  const statuses = [["all", "All"],
+    ["flagged", "Flagged " + s.filter(t => t.status === "Flagged").length],
+    ["approved", "Approved " + s.filter(t => t.status === "Approved").length],
+    ["blocked", "Blocked " + s.filter(t => t.status === "Blocked").length]];
+  document.getElementById("levelChips").innerHTML = levels.map(l =>
+    '<button class="chip ' + (state.level === l[0] ? "on" : "") + '" data-level="' + l[0] + '">' + l[1] + '</button>').join("");
+  document.getElementById("statusChips").innerHTML = statuses.map(l =>
+    '<button class="chip ' + (state.status === l[0] ? "on" : "") + '" data-status="' + l[0] + '">' + l[1] + '</button>').join("");
+  document.querySelectorAll("[data-level]").forEach(b =>
+    b.addEventListener("click", () => { state.level = b.dataset.level; render(); }));
+  document.querySelectorAll("[data-status]").forEach(b =>
+    b.addEventListener("click", () => { state.status = b.dataset.status; render(); }));
+}
+
+function refreshSecondary(){
+  const active = document.querySelector(".nav button[data-view].on");
+  if (!active) return;
+  const v = active.dataset.view;
+  if (v === "blocklist") renderBlocklist();
+  if (v === "overview") renderOverview();
+  if (v === "impact") renderImpact();
+}
+
+function visible(){
+  let rows = state.scored;
+  if (state.level !== "all")
+    rows = rows.filter(t => levelOf(t.score).toLowerCase() === state.level);
+  if (state.status !== "all")
+    rows = rows.filter(t => t.status.toLowerCase() === state.status);
+  const q = state.query.trim().toLowerCase();
+  if (q) rows = rows.filter(t =>
+    t.customer.toLowerCase().indexOf(q) >= 0 ||
+    t.merchant.toLowerCase().indexOf(q) >= 0 ||
+    t.id.toLowerCase().indexOf(q) >= 0);
+  return rows.slice().sort((a, b) => b.score - a.score);
+}
+
+function render(){
+  kpis(); chips();
+  const rows = visible();
+  document.getElementById("tbody").innerHTML = rows.map(t => {
+    const lv = levelOf(t.score);
+    const cls = lv === "High" ? "hi" : lv === "Medium" ? "md" : "lo";
+    const sel = state.selected && state.selected.id === t.id ? "sel" : "";
+    return '<tr class="row ' + sel + '" data-id="' + t.id + '">' +
+      '<td><span class="mico">' + t.merchant.charAt(0) + '</span>' + t.merchant + '</td>' +
+      '<td>' + t.customer + '</td>' +
+      '<td class="score ' + cls + '">' + Math.round(t.score * 100) + '%</td>' +
+      '<td>' + lv + '</td><td>' + t.features.amt.toFixed(2) + '</td><td>' + t.country + '</td>' +
+      '<td><span class="tag ' + t.status.toLowerCase() + '">' + t.status + '</span></td></tr>';
+  }).join("");
+  document.getElementById("count").textContent =
+    "Showing " + rows.length + " of " + state.scored.length + " transactions";
+  document.querySelectorAll("tr.row").forEach(r =>
+    r.addEventListener("click", () => {
+      state.selected = state.scored.filter(t => t.id === r.dataset.id)[0];
+      render(); panel(); refreshSecondary();
+    }));
+}
+
+function panel(){
+  const t = state.selected;
+  const el = document.getElementById("panel");
+  if (!t){
+    el.innerHTML = '<h2>Transaction Analysis</h2><p class="sub">Select a transaction to analyze it.</p>';
+    return;
+  }
+  const pct = Math.round(t.score * 100);
+  let action, cls;
+  if (t.score >= BLOCK_AT){ action = "Block transaction"; cls = "block"; }
+  else if (t.score >= ALERT_AT){ action = "Send to review"; cls = "review"; }
+  else { action = "No action needed"; cls = "ok"; }
+  const color = pct >= 77 ? 'var(--red)' : pct >= 35 ? 'var(--amber)' : 'var(--green)';
+  const sc = pct >= 77 ? 'hi' : pct >= 35 ? 'md' : 'lo';
+  el.innerHTML =
+    '<h2>Transaction Analysis</h2>' +
+    '<p class="sub">' + t.id + ' &middot; ' + t.customer + ' &middot; ' + t.merchant + '</p>' +
+    '<div class="big ' + sc + '">' + pct + '%</div>' +
+    '<div class="bar"><i style="width:' + pct + '%;background:' + color + '"></i></div>' +
+    '<div class="mini">' +
+      '<div><div class="t">Amount</div><div class="v">' + t.features.amt.toFixed(0) + ' $</div></div>' +
+      '<div><div class="t">Hour</div><div class="v">' + t.features.trans_hour + ':00</div></div>' +
+      '<div><div class="t">Distance</div><div class="v">' + Math.round(t.features.merchant_distance_km) + ' km</div></div>' +
+    '</div>' +
+    '<div class="action ' + cls + '">' + action + '</div>' +
+    '<div style="font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Why this was flagged</div>' +
+    '<ul class="why">' + reasons(t).map(r => '<li>' + r + '</li>').join("") + '</ul>' +
+    '<div class="btns">' +
+      '<button data-decide="Approved">Approve</button>' +
+      '<button data-decide="Flagged">Keep flagged</button>' +
+      '<button class="primary" data-decide="Blocked">Block</button>' +
+    '</div>';
+  el.querySelectorAll("[data-decide]").forEach(b =>
+    b.addEventListener("click", async () => {
+      const txn = state.scored.filter(x => x.id === t.id)[0];
+      txn.status = b.dataset.decide;
+      state.selected = txn;
+      render(); panel(); refreshSecondary();
+      try {
+        await fetch(BASE_URL + "/decisions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ transaction_id: txn.id, decision: txn.status,
+                                 reason: reasons(txn)[0] })
+        });
+      } catch (e) { }
+    }));
+}
+
+
+/* ---------------- views ---------------- */
+function showView(name){
+  document.querySelectorAll(".view").forEach(v => { v.hidden = (v.id !== "view-" + name); });
+  document.querySelectorAll(".nav button[data-view]").forEach(b => {
+    b.classList.toggle("on", b.dataset.view === name);
+  });
+  if (name === "blocklist") renderBlocklist();
+  if (name === "model") renderModel();
+  if (name === "impact") renderImpact();
+  if (name === "overview") renderOverview();
+}
+
+document.querySelectorAll(".nav button[data-view]").forEach(b =>
+  b.addEventListener("click", () => showView(b.dataset.view)));
+
+/* ---------------- blocklist ---------------- */
+function renderBlocklist(){
+  const blocked = state.scored.filter(t => t.status === "Blocked");
+  const total = blocked.reduce((a, t) => a + t.features.amt, 0);
+  document.getElementById("blockKpis").innerHTML = [
+    ["g", "Blocked transactions", blocked.length, "decided in this session"],
+    ["r", "Highest risk", blocked.length ? Math.round(Math.max.apply(null, blocked.map(t => t.score)) * 100) + "%" : "-", "among blocked"],
+    ["p", "Blocked amount", total.toFixed(0) + " $", "sum of blocked amounts"]
+  ].map(c => '<div class="kpi ' + c[0] + '"><div class="t">' + c[1] + '</div><div class="v">' + c[2] +
+    '</div><div class="s">' + c[3] + '</div></div>').join("");
+
+  if (!blocked.length){
+    document.getElementById("blockTable").innerHTML =
+      '<p class="empty">Nothing blocked yet. Open a transaction from the dashboard and press Block.</p>';
+    return;
+  }
+  document.getElementById("blockTable").innerHTML =
+    '<table><thead><tr><th>Transaction</th><th>Customer</th><th>Merchant</th>' +
+    '<th>Risk score</th><th>Amount ($)</th><th>Why</th></tr></thead><tbody>' +
+    blocked.map(t => '<tr><td>' + t.id + '</td><td>' + t.customer + '</td><td>' + t.merchant +
+      '</td><td class="score hi">' + Math.round(t.score * 100) + '%</td><td>' +
+      t.features.amt.toFixed(2) + '</td><td>' + reasons(t)[0] + '</td></tr>').join("") +
+    '</tbody></table>';
+}
+
+/* ---------------- model quality ---------------- */
+// Fallback only: the real numbers from evaluation_results.json, used if /metrics cannot be reached.
+const FALLBACK = {
+  available: true,
+  model_name: "CatBoost Behavioral",
+  threshold: 0.17183,
+  number_of_features: 19,
+  training_rows: 1037340,
+  catboost_version: "1.2.8",
+  training_parameters: { iterations: 600, depth: 8, learning_rate: 0.05, random_seed: 42 },
+  dataset: "Sparkov simulated credit-card transactions",
+  score_note: "Model fraud score; not verified calibrated probability.",
+  test: { rows: 555719, normal: 553574, fraud: 2145, tn: 553428, fp: 146, fn: 178, tp: 1967,
+          precision: 0.9309039280643635, recall: 0.917016317016317, f1: 0.9239079379990606,
+          roc_auc: 0.9989587560210459, average_precision: 0.9668779934466564,
+          accuracy: 0.9994169715269767, false_alarm_rate: 146 / 553574,
+          fraud_rate: 2145 / 555719, alerts_per_1000: 2113 / 555719 * 1000 },
+  validation: { rows: 259335, normal: 257797, fraud: 1538, tn: 257738, fp: 59, fn: 83, tp: 1455,
+          precision: 0.9610303830911493, recall: 0.9460338101430429, f1: 0.953473132372215,
+          roc_auc: 0.9995837618689029, average_precision: 0.9803575234249676,
+          accuracy: 0.9994524456783697, false_alarm_rate: 59 / 257797,
+          fraud_rate: 1538 / 259335, alerts_per_1000: 1514 / 259335 * 1000 }
+};
+
+let METRICS = null;
+function M(){ return (METRICS && METRICS.available) ? METRICS : FALLBACK; }
+const pc = v => (v * 100).toFixed(2) + "%";
+const nf = n => Number(n).toLocaleString("en-US");
+
+async function loadMetrics(){
+  try {
+    const r = await fetch(BASE_URL + "/metrics");
+    if (!r.ok) throw new Error("API " + r.status);
+    const body = await r.json();
+    if (body && body.available) METRICS = body;
+  } catch (e) { METRICS = null; }
+  renderModel(); renderImpact();
+}
+
+function kpiCards(el, cards, small){
+  document.getElementById(el).innerHTML = cards.map(c =>
+    '<div class="kpi ' + c[0] + '"><div class="t">' + c[1] + '</div><div class="v"' +
+    (small ? ' style="font-size:17px"' : '') + '>' + c[2] +
+    '</div><div class="s">' + c[3] + '</div></div>').join("");
+}
+
+function renderModel(){
+  const m = M(), t = m.test;
+  kpiCards("modelKpis", [
+    ["r", "Recall", pc(t.recall), "of real fraud caught"],
+    ["b", "Precision", pc(t.precision), "of alerts were real fraud"],
+    ["p", "F1", t.f1.toFixed(4), "balance of the two"],
+    ["g", "ROC-AUC", t.roc_auc.toFixed(5), "ranking quality"],
+    ["a", "PR-AUC", t.average_precision.toFixed(5), "on the rare class"],
+    ["a", "Accuracy", pc(t.accuracy), "over all transactions"]
+  ]);
+
+  const thr = Number(m.threshold).toFixed(5);
+  document.getElementById("thrTxt").textContent = thr;
+  document.getElementById("cmSub").textContent =
+    nf(t.rows) + " test transactions, " + nf(t.fraud) + " of them fraud, at threshold " + thr;
+
+  document.getElementById("cmTable").innerHTML =
+    '<table><thead><tr><th></th><th>Actually normal</th><th>Actually fraud</th></tr></thead><tbody>' +
+    '<tr><td>Predicted normal</td><td>' + nf(t.tn) + '<br><span style="color:var(--muted);font-size:11px">correct clear</span></td>' +
+    '<td class="score hi">' + nf(t.fn) + '<br><span style="color:var(--muted);font-size:11px">missed fraud</span></td></tr>' +
+    '<tr><td>Predicted fraud</td><td class="score md">' + nf(t.fp) + '<br><span style="color:var(--muted);font-size:11px">false alarm</span></td>' +
+    '<td class="score lo">' + nf(t.tp) + '<br><span style="color:var(--muted);font-size:11px">fraud caught</span></td></tr>' +
+    '</tbody></table>';
+
+  const tp = m.training_parameters || {};
+  document.getElementById("modelFacts").innerHTML = [
+    "Model: " + m.model_name + " (CatBoost " + m.catboost_version + ")",
+    "Threshold: " + thr + " &middot; " + (m.threshold_source || "from the model metadata"),
+    "Features: " + m.number_of_features + " (1 categorical: category)",
+    "Training rows: " + nf(m.training_rows),
+    "Trees: " + tp.iterations + " iterations, depth " + tp.depth + ", learning rate " + tp.learning_rate +
+      (tp.random_seed !== undefined ? ", seed " + tp.random_seed : ""),
+    "Dataset: " + m.dataset,
+    "Source: " + (m.source || "evaluation_results.json") + " + model_metadata.json"
+  ].map(x => "<li>" + x + "</li>").join("");
+
+  const v = m.validation;
+  const row = (label, a, b) => '<tr><td>' + label + '</td><td>' + a + '</td><td>' + b + '</td></tr>';
+  document.getElementById("valTable").innerHTML =
+    '<table><thead><tr><th>Metric</th><th>Validation</th><th>Test</th></tr></thead><tbody>' +
+    row("Recall", pc(v.recall), pc(t.recall)) +
+    row("Precision", pc(v.precision), pc(t.precision)) +
+    row("F1", v.f1.toFixed(4), t.f1.toFixed(4)) +
+    row("ROC-AUC", v.roc_auc.toFixed(5), t.roc_auc.toFixed(5)) +
+    row("PR-AUC", v.average_precision.toFixed(5), t.average_precision.toFixed(5)) +
+    row("Transactions", nf(v.rows), nf(t.rows)) +
+    row("Fraud in the set", nf(v.fraud), nf(t.fraud)) +
+    row("False alarms", nf(v.fp), nf(t.fp)) +
+    '</tbody></table>';
+}
+
+/* ---------------- impact ---------------- */
+function renderImpact(){
+  const t = M().test;
+  const cost = Number(document.getElementById("impCost").value) || 0;
+  const count = Number(document.getElementById("impCount").value) || 0;
+  const rate = (Number(document.getElementById("impRate").value) || 0) / 100;
+  const amt = Number(document.getElementById("impAmt").value) || 0;
+
+  const frauds = count * rate;
+  const legit = count - frauds;
+  const caught = frauds * t.recall;
+  const missed = frauds - caught;
+  const falseAlarms = legit * t.false_alarm_rate;
+  const reviews = caught + falseAlarms;
+  const reviewCost = reviews * cost;
+  const stopped = caught * amt;
+  const net = stopped - reviewCost;
+
+  kpiCards("impKpis", [
+    ["g", "Fraud stopped", nf(Math.round(stopped)) + " EGP", nf(Math.round(caught)) + " transactions"],
+    ["r", "Fraud missed", nf(Math.round(missed * amt)) + " EGP", nf(Math.round(missed)) + " transactions"],
+    ["b", "Reviews", nf(Math.round(reviews)), "caught + false alarms"],
+    ["a", "Review cost", nf(Math.round(reviewCost)) + " EGP", nf(cost) + " per review"],
+    ["p", "Net benefit", nf(Math.round(net)) + " EGP", "stopped minus review cost"]
+  ], true);
+
+  kpiCards("impMeasured", [
+    ["g", "Frauds caught", nf(t.tp), "of " + nf(t.fraud) + " in the test set"],
+    ["r", "Frauds missed", nf(t.fn), "recall " + pc(t.recall)],
+    ["b", "False alarms", nf(t.fp), "out of " + nf(t.normal) + " normal"],
+    ["a", "Alerts per 1,000", t.alerts_per_1000.toFixed(2), "analyst review load"]
+  ], true);
+
+  document.getElementById("rateReal").textContent = (t.fraud_rate * 100).toFixed(3);
+  document.getElementById("impBasis").innerHTML = [
+    "Frauds = transactions &times; fraud rate",
+    "Caught = frauds &times; recall (" + pc(t.recall) + ", measured)",
+    "False alarms = legitimate &times; " + t.false_alarm_rate.toFixed(6) + " (measured on the test set)",
+    "Reviews = caught + false alarms",
+    "Fraud stopped = caught &times; average fraud amount",
+    "Net benefit = fraud stopped &minus; review cost",
+    "The fraud amount and the review cost are your inputs, not model numbers"
+  ].map(x => "<li>" + x + "</li>").join("");
+}
+["impCost", "impCount", "impRate", "impAmt"].forEach(id =>
+  document.addEventListener("input", e => { if (e.target.id === id) renderImpact(); }));
+
+/* ---------------- overview ---------------- */
+function bars(el, rows, color){
+  const max = Math.max.apply(null, rows.map(r => r[1]).concat([1]));
+  el.innerHTML = rows.map(r =>
+    '<div class="brow"><div class="nm">' + r[0] + '</div>' +
+    '<div class="track"><i style="width:' + Math.round(r[1] / max * 100) + '%;background:' + color + '"></i></div>' +
+    '<div class="val">' + r[1] + '</div></div>').join("");
+}
+
+function renderOverview(){
+  const s = state.scored;
+  const lv = k => s.filter(t => levelOf(t.score) === k).length;
+  bars(document.getElementById("ovLevels"),
+    [["High", lv("High")], ["Medium", lv("Medium")], ["Low", lv("Low")]], "var(--red)");
+
+  const byMerchant = {};
+  s.filter(t => t.score >= ALERT_AT).forEach(t => {
+    byMerchant[t.merchant] = (byMerchant[t.merchant] || 0) + 1;
+  });
+  const rows = Object.keys(byMerchant).map(k => [k, byMerchant[k]])
+    .sort((a, b) => b[1] - a[1]).slice(0, 7);
+  bars(document.getElementById("ovMerchants"), rows.length ? rows : [["No alerts", 0]], "var(--purple)");
+
+  const st = k => s.filter(t => t.status === k).length;
+  document.getElementById("ovStatus").innerHTML = [
+    ["a", "Flagged", st("Flagged")], ["b", "Approved", st("Approved")],
+    ["r", "Blocked", st("Blocked")], ["p", "Total", s.length]
+  ].map(c => '<div class="kpi ' + c[0] + '"><div class="t">' + c[1] + '</div><div class="v">' + c[2] + '</div></div>').join("");
+}
+
+document.getElementById("q").addEventListener("input", (e) => {
+  state.query = e.target.value; render();
+});
+
+document.getElementById("simBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("simBtn");
+  btn.disabled = true; btn.textContent = "Scoring...";
+  const scored = await Promise.all(TXNS.slice(0, 20).map(scoreOne));
+  const byId = {};
+  scored.forEach(t => { byId[t.id] = t; });
+  state.scored = state.scored.map(t => byId[t.id] || t);
+  btn.disabled = false; btn.textContent = "\u25B6 Simulate 20";
+  render();
+});
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const rows = [["id","customer","merchant","amount","country","score","level","status"]]
+    .concat(state.scored.map(t => [t.id, t.customer, t.merchant, t.features.amt, t.country,
+      t.score.toFixed(4), levelOf(t.score), t.status]));
+  const csv = rows.map(r => r.join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "fraudguard-transactions.csv";
+  a.click();
+});
+
+(async () => {
+  const errBox = document.getElementById("err");
+  try {
+    await findApi();
+    state.scored = await Promise.all(TXNS.map(scoreOne));
+    try {
+      const saved = await (await fetch(BASE_URL + "/decisions")).json();
+      state.scored.forEach(t => { if (saved[t.id]) t.status = saved[t.id].decision; });
+    } catch (e) { }
+    render(); panel();
+    loadMetrics();
+  } catch (e) {
+    errBox.textContent = "Could not score the transactions: " + e.message +
+      " - is the API running? Start it with: uvicorn main:app --reload";
+    document.getElementById("tbody").innerHTML =
+      '<tr><td colspan="7" class="empty">No data</td></tr>';
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "model_name": "CatBoost Behavioral",
+  "threshold": 0.17183,
+  "features": [
+    "amt",
+    "category",
+    "trans_hour",
+    "trans_day",
+    "trans_month",
+    "trans_dayofweek",
+    "is_weekend",
+    "customer_age",
+    "merchant_distance_km",
+    "card_txn_count_prev",
+    "card_avg_amt_prev",
+    "card_max_amt_prev",
+    "time_since_last_txn_min",
+    "amt_to_card_avg_ratio",
+    "txn_count_prev_1h",
+    "txn_count_prev_24h",
+    "amount_sum_prev_1h",
+    "amount_sum_prev_24h",
+    "has_card_history"
+  ],
+  "categorical_features": [
+    "category"
+  ],
+  "number_of_features": 19,
+  "positive_class": 1,
+  "training_rows": 1037340,
+  "catboost_version": "1.2.8",
+  "threshold_source": "Original validation threshold, retained for reconstruction",
+  "training_parameters": {
+    "iterations": 600,
+    "depth": 8,
+    "learning_rate": 0.05,
+    "random_seed": 42
+  },
+  "dataset": "Sparkov simulated credit-card transactions",
+  "score_note": "Model fraud score; not verified calibrated probability."
+}

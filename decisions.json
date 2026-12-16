@@ -1,0 +1,17 @@
+{
+  "TXN-20315": {
+    "decision": "Blocked",
+    "reason": "No card history before this transaction",
+    "at": "2026-12-16T22:01:19+00:00"
+  },
+  "TXN-20318": {
+    "decision": "Blocked",
+    "reason": "No card history before this transaction",
+    "at": "2026-12-16T22:01:29+00:00"
+  },
+  "TXN-20310": {
+    "decision": "Blocked",
+    "reason": "Amount anomaly: 21.9x the card average",
+    "at": "2026-12-16T22:01:33+00:00"
+  }
+}
